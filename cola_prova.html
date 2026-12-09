@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cola CRUD LP3</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--txt:#1d2330;--mut:#5c6577;--line:#dde1e8;--acc:#2563eb;--code:#0f172a;--codetxt:#e2e8f0;--ok:#16a34a;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--txt:#e6edf3;--mut:#9aa4b2;--line:#30363d;--acc:#58a6ff;--code:#010409;--codetxt:#e6edf3;--warn:#f0b35a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{display:flex;max-width:1250px;margin:0 auto}
+nav{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:230px;flex:none;padding:20px 12px;border-right:1px solid var(--line)}
+nav a{display:block;padding:5px 8px;border-radius:6px;color:var(--txt);text-decoration:none;font-size:14px}
+nav a:hover{background:var(--line)}
+nav b{display:block;margin:14px 8px 4px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+main{flex:1;min-width:0;padding:24px 24px 80px}
+h1{margin:0 0 6px;font-size:26px}
+h2{margin:40px 0 6px;font-size:20px;padding-top:10px;border-top:2px solid var(--line)}
+h3{margin:22px 0 4px;font-size:16px}
+p,li{color:var(--mut)}
+code.i{background:var(--line);padding:1px 5px;border-radius:4px;font-size:13px;color:var(--txt)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+.warn{border-left:4px solid var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--line)}
+.blk{position:relative;margin:8px 0 18px}
+.blk .bar{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;padding:6px 10px;font-size:13px;color:var(--mut)}
+.blk .bar span{font-family:Consolas,monospace;color:var(--txt)}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:5px 12px;font-size:13px;cursor:pointer}
+button.ok{background:var(--ok)}
+pre{margin:0;background:var(--code);color:var(--codetxt);padding:14px;border-radius:0 0 10px 10px;overflow:auto;font:13px/1.45 Consolas,"Cascadia Code",monospace;tab-size:4}
+pre .c{color:#7ee787}
+@media (max-width:800px){nav{display:none}main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <b>Começo</b>
+  <a href="#trocar">0. Trocar os nomes</a>
+  <b>Passo a passo</b>
+  <a href="#sql">1. SQL (phpMyAdmin)</a>
+  <a href="#model">2. Model</a>
+  <a href="#controller">3. Controller</a>
+  <a href="#vindex">4. View index</a>
+  <a href="#vcriar">5. View criar</a>
+  <a href="#veditar">6. View editar</a>
+  <a href="#rotas">7. Rotas (index.php)</a>
+  <a href="#nav">8. Menu (nav.php)</a>
+  <b>Extras</b>
+  <a href="#fk">Chave estrangeira (select)</a>
+  <a href="#tipos">Tabela de tipos</a>
+  <a href="#erros">Erros comuns</a>
+</nav>
+
+<main>
+<h1>Cola CRUD: tudo numa página</h1>
+<p>Um CRUD completo no mesmo estilo dos seus trabalhos, com <b>todos os campos</b> das 5 tabelas (eventos, funcionarios, fornecedores, cursos, noticias) numa tabela só, sem repetir.
+Na prova: copie o bloco, <b>apague as linhas dos campos que a sua tabela não tem</b> e troque os nomes.</p>
+
+<div class="box warn"><b>Regra de ouro:</b> o campo que você apagar tem que ser apagado em <b>todos</b> os lugares: SQL, Model (parâmetro + INSERT + VALUES + array), Controller (filter_input + chamada) e Views. Cada linha tem um comentário dizendo o que é, para achar fácil.</div>
+
+<!-- ================================================================ -->
+<h2 id="trocar">0. Trocar os nomes</h2>
+<p>O modelo usa a palavra <code class="i">modelo</code>. No VS Code: <b>Ctrl+H</b>, ative o botão <b>AB</b> (preservar maiúsculas) e troque <code class="i">modelo</code> pelo nome da sua tabela no singular. Depois confira o plural.</p>
+<table>
+<tr><th>No modelo</th><th>Exemplo: cursos</th><th>Onde aparece</th></tr>
+<tr><td><code class="i">modelos</code></td><td>cursos</td><td>nome da tabela no SQL, rota, pasta <code class="i">views/cursos</code></td></tr>
+<tr><td><code class="i">Modelo</code></td><td>Curso</td><td>classe e arquivo <code class="i">models/Curso.php</code></td></tr>
+<tr><td><code class="i">ModeloController</code></td><td>CursoController</td><td>arquivo <code class="i">controllers/CursoController.php</code></td></tr>
+<tr><td><code class="i">$modelos</code> / <code class="i">$modelo</code></td><td>$cursos / $curso</td><td>lista (index) / um registro (editar)</td></tr>
+</table>
+<p>⚠ Plural irregular: <b>fornecedor → fornecedores</b> (não "fornecedors"). Confira as rotas depois de trocar.</p>
+
+<!-- ================================================================ -->
+<h2 id="sql">1. SQL: criar a tabela</h2>
+<p>Cole no phpMyAdmin, aba <b>SQL</b>, com o banco <code class="i">curso_db</code> selecionado. <b>NOT NULL</b> = obrigatório. A última coluna <b>não</b> leva vírgula.</p>
+<div class="blk" data-name="schema.sql"><script type="text/plain">
+CREATE TABLE IF NOT EXISTS modelos (
+    id INT AUTO_INCREMENT PRIMARY KEY,                  -- número único, o banco gera sozinho
+
+    -- TEXTOS CURTOS (VARCHAR = texto com limite)
+    titulo VARCHAR(150) NOT NULL,                       -- obrigatório [noticias 150 / eventos 120]
+    nome VARCHAR(100) NOT NULL,                         -- obrigatório [funcionarios, cursos]
+    razao_social VARCHAR(120) NOT NULL,                 -- nome da empresa, obrigatório [fornecedores]
+    local_evento VARCHAR(100),                          -- opcional [eventos]
+    autor VARCHAR(80),                                  -- opcional [noticias]
+    cargo VARCHAR(60),                                  -- opcional [funcionarios]
+    nivel VARCHAR(20),                                  -- Básico/Avançado... [cursos]
+    telefone VARCHAR(20),                               -- é texto, pq tem ( ) - [fornecedores]
+    email VARCHAR(100),                                 -- [fornecedores]
+    cnpj CHAR(14) UNIQUE,                               -- até 14; UNIQUE = não repete [fornecedores]
+
+    -- TEXTOS LONGOS (TEXT)
+    conteudo TEXT NOT NULL,                             -- obrigatório [noticias]
+    descricao TEXT,                                     -- [eventos, cursos]
+    endereco TEXT,                                      -- [fornecedores]
+    observacoes TEXT,                                   -- [funcionarios]
+
+    -- DATAS
+    data_evento DATETIME NOT NULL,                      -- data + hora, obrigatória [eventos]
+    data_publicacao DATETIME DEFAULT CURRENT_TIMESTAMP, -- se não mandar, o banco põe AGORA [noticias]
+    data_admissao DATE,                                 -- só data AAAA-MM-DD [funcionarios]
+    data_inicio DATE,                                   -- só data [cursos]
+
+    -- INTEIROS
+    carga_horaria INT NOT NULL,                         -- obrigatório [cursos]
+    capacidade INT,                                     -- [eventos]
+    visualizacoes INT DEFAULT 0,                        -- começa em 0 [noticias]
+
+    -- DINHEIRO: DECIMAL(total de dígitos, casas decimais)
+    salario DECIMAL(10,2),                              -- até 99.999.999,99 [funcionarios]
+    valor DECIMAL(8,2),                                 -- até 999.999,99 [cursos]
+
+    -- SIM / NÃO (vira 1 / 0)
+    ativo BOOLEAN DEFAULT TRUE,                         -- começa 1 [eventos, funcionarios, fornecedores]
+    publicada BOOLEAN DEFAULT FALSE                     -- começa 0 [noticias]  << última: SEM vírgula
+);
+</script></div>
+
+<!-- ================================================================ -->
+<h2 id="model">2. Model: <code class="i">models/Modelo.php</code></h2>
+<p>Conversa com o banco. A <b>ordem dos parâmetros</b> de <code class="i">salvar</code> e <code class="i">atualizar</code> tem que ser <b>igual</b> à ordem em que o Controller chama. O <code class="i">?</code> antes do tipo (<code class="i">?string</code>) quer dizer que pode vir vazio (null), usado nos campos opcionais.</p>
+<div class="blk" data-name="models/Modelo.php"><script type="text/plain">
+<?php
+
+require_once __DIR__ . '/../config/Database.php';
+
+class Modelo
+{
+    private $db;
+
+    public function __construct()
+    {
+        $this->db = Database::getConnection();
+    }
+
+    // LISTAR: pega todos (usado na tela index)
+    public function listar()
+    {
+        $stnt = $this->db->query("SELECT * FROM modelos ORDER BY id ASC");
+
+        return $stnt->fetchAll();
+    }
+
+    // SALVAR: INSERT de um registro novo
+    public function salvar(
+        string $titulo,          // VARCHAR NOT NULL
+        string $nome,            // VARCHAR NOT NULL
+        string $razao_social,    // VARCHAR NOT NULL
+        ?string $local_evento,   // VARCHAR opcional
+        ?string $autor,
+        ?string $cargo,
+        ?string $nivel,
+        ?string $telefone,
+        ?string $email,
+        ?string $cnpj,           // UNIQUE
+        string $conteudo,        // TEXT NOT NULL
+        ?string $descricao,      // TEXT opcional
+        ?string $endereco,
+        ?string $observacoes,
+        string $data_evento,     // DATETIME NOT NULL (data é string no PHP)
+        ?string $data_admissao,  // DATE opcional
+        ?string $data_inicio,
+        int $carga_horaria,      // INT NOT NULL
+        ?int $capacidade,        // INT opcional
+        int $visualizacoes,      // INT DEFAULT 0
+        ?float $salario,         // DECIMAL -> float
+        ?float $valor,
+        int $ativo,              // BOOLEAN -> 1 ou 0
+        int $publicada
+    ) {
+        $sql = "INSERT INTO modelos
+                (titulo, nome, razao_social, local_evento, autor, cargo, nivel, telefone, email, cnpj,
+                 conteudo, descricao, endereco, observacoes,
+                 data_evento, data_admissao, data_inicio,
+                 carga_horaria, capacidade, visualizacoes, salario, valor, ativo, publicada)
+                VALUES
+                (:titulo, :nome, :razao_social, :local_evento, :autor, :cargo, :nivel, :telefone, :email, :cnpj,
+                 :conteudo, :descricao, :endereco, :observacoes,
+                 :data_evento, :data_admissao, :data_inicio,
+                 :carga_horaria, :capacidade, :visualizacoes, :salario, :valor, :ativo, :publicada)";
+        // data_publicacao NÃO vai no INSERT: o banco preenche sozinho (DEFAULT CURRENT_TIMESTAMP)
+
+        $stnt = $this->db->prepare($sql);
+
+        $values = [
+            "titulo" => $titulo,
+            "nome" => $nome,
+            "razao_social" => $razao_social,
+            "local_evento" => $local_evento,
+            "autor" => $autor,
+            "cargo" => $cargo,
+            "nivel" => $nivel,
+            "telefone" => $telefone,
+            "email" => $email,
+            "cnpj" => $cnpj,
+            "conteudo" => $conteudo,
+            "descricao" => $descricao,
+            "endereco" => $endereco,
+            "observacoes" => $observacoes,
+            "data_evento" => $data_evento,
+            "data_admissao" => $data_admissao,
+            "data_inicio" => $data_inicio,
+            "carga_horaria" => $carga_horaria,
+            "capacidade" => $capacidade,
+            "visualizacoes" => $visualizacoes,
+            "salario" => $salario,
+            "valor" => $valor,
+            "ativo" => $ativo,
+            "publicada" => $publicada
+        ];
+
+        return $stnt->execute($values);
+    }
+
+    // ATUALIZAR: UPDATE. Mesmos parâmetros do salvar + $id NO FINAL
+    public function atualizar(
+        string $titulo,
+        string $nome,
+        string $razao_social,
+        ?string $local_evento,
+        ?string $autor,
+        ?string $cargo,
+        ?string $nivel,
+        ?string $telefone,
+        ?string $email,
+        ?string $cnpj,
+        string $conteudo,
+        ?string $descricao,
+        ?string $endereco,
+        ?string $observacoes,
+        string $data_evento,
+        ?string $data_admissao,
+        ?string $data_inicio,
+        int $carga_horaria,
+        ?int $capacidade,
+        int $visualizacoes,
+        ?float $salario,
+        ?float $valor,
+        int $ativo,
+        int $publicada,
+        int $id                  // << o id vem por último
+    ) {
+        $sql = "UPDATE modelos SET
+                    titulo = :titulo,
+                    nome = :nome,
+                    razao_social = :razao_social,
+                    local_evento = :local_evento,
+                    autor = :autor,
+                    cargo = :cargo,
+                    nivel = :nivel,
+                    telefone = :telefone,
+                    email = :email,
+                    cnpj = :cnpj,
+                    conteudo = :conteudo,
+                    descricao = :descricao,
+                    endereco = :endereco,
+                    observacoes = :observacoes,
+                    data_evento = :data_evento,
+                    data_admissao = :data_admissao,
+                    data_inicio = :data_inicio,
+                    carga_horaria = :carga_horaria,
+                    capacidade = :capacidade,
+                    visualizacoes = :visualizacoes,
+                    salario = :salario,
+                    valor = :valor,
+                    ativo = :ativo,
+                    publicada = :publicada
+                WHERE id = :id";
+        // ⚠ a linha antes do WHERE NÃO pode ter vírgula no final
+
+        $stnt = $this->db->prepare($sql);
+
+        $values = [
+            "titulo" => $titulo,
+            "nome" => $nome,
+            "razao_social" => $razao_social,
+            "local_evento" => $local_evento,
+            "autor" => $autor,
+            "cargo" => $cargo,
+            "nivel" => $nivel,
+            "telefone" => $telefone,
+            "email" => $email,
+            "cnpj" => $cnpj,
+            "conteudo" => $conteudo,
+            "descricao" => $descricao,
+            "endereco" => $endereco,
+            "observacoes" => $observacoes,
+            "data_evento" => $data_evento,
+            "data_admissao" => $data_admissao,
+            "data_inicio" => $data_inicio,
+            "carga_horaria" => $carga_horaria,
+            "capacidade" => $capacidade,
+            "visualizacoes" => $visualizacoes,
+            "salario" => $salario,
+            "valor" => $valor,
+            "ativo" => $ativo,
+            "publicada" => $publicada,
+            "id" => $id              // << não esquecer o id!
+        ];
+
+        return $stnt->execute($values);
+    }
+
+    // BUSCAR POR ID: pega um registro só (usado no editar)
+    public function buscarPorId(int $id)
+    {
+        $stnt = $this->db->prepare("SELECT * FROM modelos WHERE id = :id");
+        $stnt->execute(["id" => $id]);
+
+        return $stnt->fetch();
+    }
+
+    // EXCLUIR: DELETE
+    public function excluir(int $id)
+    {
+        $stnt = $this->db->prepare("DELETE FROM modelos WHERE id = :id");
+
+        return $stnt->execute(["id" => $id]);
+    }
+}
+</script></div>
+
+<!-- ================================================================ -->
+<h2 id="controller">3. Controller: <code class="i">controllers/ModeloController.php</code></h2>
+<p>Recebe o formulário, valida e chama o Model. Os campos opcionais usam <code class="i">?: null</code>: se vier vazio, manda <b>null</b> pro banco em vez de dar erro.
+No <code class="i">if</code> vão <b>só os campos obrigatórios</b> (NOT NULL).</p>
+<div class="blk" data-name="controllers/ModeloController.php"><script type="text/plain">
+<?php
+
+class ModeloController
+{
+    private $model;
+
+    public function __construct()
+    {
+        $this->model = new Modelo();
+    }
+
+    // LISTA: /modelos
+    public function index()
+    {
+        $modelos = $this->model->listar();
+        require_once __DIR__ . '/../views/modelos/index.php';
+    }
+
+    // CADASTRAR: /modelos/adicionar
+    public function adicionar()
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            // TEXTO obrigatório
+            $titulo        = filter_input(INPUT_POST, 'titulo', FILTER_SANITIZE_SPECIAL_CHARS);
+            $nome          = filter_input(INPUT_POST, 'nome', FILTER_SANITIZE_SPECIAL_CHARS);
+            $razao_social  = filter_input(INPUT_POST, 'razao_social', FILTER_SANITIZE_SPECIAL_CHARS);
+            $conteudo      = filter_input(INPUT_POST, 'conteudo', FILTER_SANITIZE_SPECIAL_CHARS);
+            // TEXTO opcional (vazio -> null)
+            $local_evento  = filter_input(INPUT_POST, 'local_evento', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $autor         = filter_input(INPUT_POST, 'autor', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $cargo         = filter_input(INPUT_POST, 'cargo', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $nivel         = filter_input(INPUT_POST, 'nivel', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $telefone      = filter_input(INPUT_POST, 'telefone', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $email         = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL) ?: null;        // valida e-mail
+            $cnpj          = filter_input(INPUT_POST, 'cnpj', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;  // null não conta como repetido no UNIQUE
+            $descricao     = filter_input(INPUT_POST, 'descricao', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $endereco      = filter_input(INPUT_POST, 'endereco', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $observacoes   = filter_input(INPUT_POST, 'observacoes', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            // DATAS
+            $data_evento   = filter_input(INPUT_POST, 'data_evento', FILTER_SANITIZE_SPECIAL_CHARS);
+            $data_admissao = filter_input(INPUT_POST, 'data_admissao', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $data_inicio   = filter_input(INPUT_POST, 'data_inicio', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            // NÚMEROS
+            $carga_horaria = filter_input(INPUT_POST, 'carga_horaria', FILTER_VALIDATE_INT);
+            $capacidade    = filter_input(INPUT_POST, 'capacidade', FILTER_VALIDATE_INT) ?: null;
+            $visualizacoes = filter_input(INPUT_POST, 'visualizacoes', FILTER_VALIDATE_INT) ?: 0;     // DEFAULT 0
+            $salario       = filter_input(INPUT_POST, 'salario', FILTER_VALIDATE_FLOAT) ?: null;
+            $valor         = filter_input(INPUT_POST, 'valor', FILTER_VALIDATE_FLOAT) ?: null;
+            // CHECKBOX (marcado = 1, desmarcado = 0)
+            $ativo         = isset($_POST['ativo']) ? 1 : 0;
+            $publicada     = isset($_POST['publicada']) ? 1 : 0;
+
+            // só os NOT NULL aqui:
+            if ($titulo && $nome && $razao_social && $conteudo && $data_evento && $carga_horaria) {
+
+                try {
+                    // MESMA ORDEM do salvar() no Model
+                    $this->model->salvar(
+                        $titulo, $nome, $razao_social, $local_evento, $autor, $cargo, $nivel, $telefone, $email, $cnpj,
+                        $conteudo, $descricao, $endereco, $observacoes,
+                        $data_evento, $data_admissao, $data_inicio,
+                        $carga_horaria, $capacidade, $visualizacoes, $salario, $valor, $ativo, $publicada
+                    );
+
+                    header('Location: /lp3_projeto/modelos');
+                    exit;
+                } catch (PDOException $e) {
+                    // erro do banco (ex: CNPJ repetido): volta pro formulário em vez de quebrar a página
+                }
+            }
+        }
+
+        require_once __DIR__ . '/../views/modelos/criar.php';
+    }
+
+    // EDITAR: /modelos/editar?id=1
+    public function editar()
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+        if (!$id) {
+            header('Location: /lp3_projeto/modelos');
+            exit;
+        }
+
+        // Se enviou o formulário: grava no banco
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            $titulo        = filter_input(INPUT_POST, 'titulo', FILTER_SANITIZE_SPECIAL_CHARS);
+            $nome          = filter_input(INPUT_POST, 'nome', FILTER_SANITIZE_SPECIAL_CHARS);
+            $razao_social  = filter_input(INPUT_POST, 'razao_social', FILTER_SANITIZE_SPECIAL_CHARS);
+            $conteudo      = filter_input(INPUT_POST, 'conteudo', FILTER_SANITIZE_SPECIAL_CHARS);
+            $local_evento  = filter_input(INPUT_POST, 'local_evento', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $autor         = filter_input(INPUT_POST, 'autor', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $cargo         = filter_input(INPUT_POST, 'cargo', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $nivel         = filter_input(INPUT_POST, 'nivel', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $telefone      = filter_input(INPUT_POST, 'telefone', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $email         = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL) ?: null;
+            $cnpj          = filter_input(INPUT_POST, 'cnpj', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $descricao     = filter_input(INPUT_POST, 'descricao', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $endereco      = filter_input(INPUT_POST, 'endereco', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $observacoes   = filter_input(INPUT_POST, 'observacoes', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $data_evento   = filter_input(INPUT_POST, 'data_evento', FILTER_SANITIZE_SPECIAL_CHARS);
+            $data_admissao = filter_input(INPUT_POST, 'data_admissao', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $data_inicio   = filter_input(INPUT_POST, 'data_inicio', FILTER_SANITIZE_SPECIAL_CHARS) ?: null;
+            $carga_horaria = filter_input(INPUT_POST, 'carga_horaria', FILTER_VALIDATE_INT);
+            $capacidade    = filter_input(INPUT_POST, 'capacidade', FILTER_VALIDATE_INT) ?: null;
+            $visualizacoes = filter_input(INPUT_POST, 'visualizacoes', FILTER_VALIDATE_INT) ?: 0;
+            $salario       = filter_input(INPUT_POST, 'salario', FILTER_VALIDATE_FLOAT) ?: null;
+            $valor         = filter_input(INPUT_POST, 'valor', FILTER_VALIDATE_FLOAT) ?: null;
+            $ativo         = isset($_POST['ativo']) ? 1 : 0;
+            $publicada     = isset($_POST['publicada']) ? 1 : 0;
+
+            if ($titulo && $nome && $razao_social && $conteudo && $data_evento && $carga_horaria) {
+
+                try {
+                    // MESMA ORDEM do atualizar() no Model, com $id NO FINAL
+                    $this->model->atualizar(
+                        $titulo, $nome, $razao_social, $local_evento, $autor, $cargo, $nivel, $telefone, $email, $cnpj,
+                        $conteudo, $descricao, $endereco, $observacoes,
+                        $data_evento, $data_admissao, $data_inicio,
+                        $carga_horaria, $capacidade, $visualizacoes, $salario, $valor, $ativo, $publicada,
+                        $id
+                    );
+
+                    header('Location: /lp3_projeto/modelos');
+                    exit;
+                } catch (PDOException $e) {
+                    // erro do banco: recarrega a tela de edição
+                }
+            }
+        }
+
+        // Busca o registro e abre a tela com os dados preenchidos
+        $modelo = $this->model->buscarPorId($id);
+
+        if (!$modelo) {
+            header('Location: /lp3_projeto/modelos');
+            exit;
+        }
+
+        require_once __DIR__ . '/../views/modelos/editar.php';
+    }
+
+    // EXCLUIR: /modelos/excluir?id=1
+    public function excluir()
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+        if ($id) {
+            try {
+                $this->model->excluir($id);
+            } catch (PDOException $e) {
+                // não deixa excluir se outra tabela usa esse id (chave estrangeira)
+            }
+        }
+
+        header('Location: /lp3_projeto/modelos');
+        exit;
+    }
+}
+</script></div>
+
+<!-- ================================================================ -->
+<h2 id="vindex">4. View index: <code class="i">views/modelos/index.php</code></h2>
+<p>A tabela com a lista. Para cada campo: um <code class="i">&lt;th&gt;</code> no cabeçalho e um <code class="i">&lt;td&gt;</code> no corpo. O <code class="i">colspan</code> = número de colunas.
+<code class="i">?? ''</code> evita erro quando o campo está vazio (null).</p>
+<div class="blk" data-name="views/modelos/index.php"><script type="text/plain">
+<?php include __DIR__ . '/../layout/header.php'; ?>
+
+<div class="page-layout">
+    <?php include __DIR__ . '/../layout/nav.php'; ?>
+
+    <div class="content-panel">
+        <div class="header-action">
+            <h3>Modelos Cadastrados</h3>
+            <a href="/lp3_projeto/modelos/adicionar" class="btn btn-success btn-sm">+ Novo Modelo</a>
+        </div>
+
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Nome</th>
+                    <th>Razão Social</th>
+                    <th>Local</th>
+                    <th>Autor</th>
+                    <th>Cargo</th>
+                    <th>Nível</th>
+                    <th>Telefone</th>
+                    <th>E-mail</th>
+                    <th>CNPJ</th>
+                    <th>Conteúdo</th>
+                    <th>Descrição</th>
+                    <th>Endereço</th>
+                    <th>Observações</th>
+                    <th>Data Evento</th>
+                    <th>Publicado em</th>
+                    <th>Admissão</th>
+                    <th>Início</th>
+                    <th>Carga Horária</th>
+                    <th>Capacidade</th>
+                    <th>Visualizações</th>
+                    <th>Salário</th>
+                    <th>Valor</th>
+                    <th>Ativo</th>
+                    <th>Publicada</th>
+                    <th class="text-center">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (!empty($modelos)): ?>
+                    <?php foreach ($modelos as $item): ?>
+                        <tr>
+                            <td><?= $item['id'] ?></td>
+                            <td><?= htmlspecialchars($item['titulo'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['nome'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['razao_social'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['local_evento'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['autor'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['cargo'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['nivel'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['telefone'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['email'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['cnpj'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['conteudo'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['descricao'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['endereco'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['observacoes'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['data_evento'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['data_publicacao'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['data_admissao'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['data_inicio'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['carga_horaria'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['capacidade'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['visualizacoes'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['salario'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($item['valor'] ?? '') ?></td>
+                            <td><?= $item['ativo'] ? 'Sim' : 'Não' ?></td>          <!-- BOOLEAN vira Sim/Não -->
+                            <td><?= $item['publicada'] ? 'Sim' : 'Não' ?></td>
+                            <td class="text-center">
+                                <a href="/lp3_projeto/modelos/editar?id=<?= $item['id'] ?>" class="btn btn-warning btn-sm">Editar</a>
+
+                                <a href="/lp3_projeto/modelos/excluir?id=<?= $item['id'] ?>"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Tem certeza que deseja excluir?');">
+                                   Excluir
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="27" style="text-align: center;">Nenhum registro cadastrado.</td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<?php include __DIR__ . '/../layout/footer.php'; ?>
+</script></div>
+
+<!-- ================================================================ -->
+<h2 id="vcriar">5. View criar: <code class="i">views/modelos/criar.php</code></h2>
+<p>O formulário de cadastro. O <code class="i">name="..."</code> do input tem que ser <b>igual</b> ao nome usado no <code class="i">filter_input</code> do Controller. <code class="i">required</code> só nos campos obrigatórios.</p>
+<div class="blk" data-name="views/modelos/criar.php"><script type="text/plain">
+<?php include __DIR__ . '/../layout/header.php'; ?>
+
+<div class="page-layout">
+    <?php include __DIR__ . '/../layout/nav.php'; ?>
+
+    <div class="content-panel">
+        <div class="header-action">
+            <h3>Cadastrar Modelo</h3>
+        </div>
+
+        <form action="/lp3_projeto/modelos/adicionar" method="POST" class="card-form">
+
+            <!-- VARCHAR obrigatório -> type="text" + required -->
+            <div class="form-group">
+                <label for="titulo">Título:</label>
+                <input type="text" id="titulo" name="titulo" maxlength="150" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="nome">Nome:</label>
+                <input type="text" id="nome" name="nome" maxlength="100" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="razao_social">Razão Social:</label>
+                <input type="text" id="razao_social" name="razao_social" maxlength="120" required class="form-control">
+            </div>
+
+            <!-- VARCHAR opcional -> sem required -->
+            <div class="form-group">
+                <label for="local_evento">Local:</label>
+                <input type="text" id="local_evento" name="local_evento" maxlength="100" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="autor">Autor:</label>
+                <input type="text" id="autor" name="autor" maxlength="80" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="cargo">Cargo:</label>
+                <input type="text" id="cargo" name="cargo" maxlength="60" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="nivel">Nível:</label>
+                <input type="text" id="nivel" name="nivel" maxlength="20" class="form-control" placeholder="Ex: Básico">
+            </div>
+
+            <!-- telefone -> type="tel" -->
+            <div class="form-group">
+                <label for="telefone">Telefone:</label>
+                <input type="tel" id="telefone" name="telefone" maxlength="20" class="form-control" placeholder="(11) 99999-9999">
+            </div>
+
+            <!-- e-mail -> type="email" -->
+            <div class="form-group">
+                <label for="email">E-mail:</label>
+                <input type="email" id="email" name="email" maxlength="100" class="form-control">
+            </div>
+
+            <!-- CHAR(14) -> maxlength="14" (no máximo 14) -->
+            <div class="form-group">
+                <label for="cnpj">CNPJ (só números):</label>
+                <input type="text" id="cnpj" name="cnpj" maxlength="14" class="form-control">
+            </div>
+
+            <!-- TEXT -> <textarea> -->
+            <div class="form-group">
+                <label for="conteudo">Conteúdo:</label>
+                <textarea id="conteudo" name="conteudo" rows="4" required class="form-control"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="descricao">Descrição:</label>
+                <textarea id="descricao" name="descricao" rows="3" class="form-control"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="endereco">Endereço:</label>
+                <textarea id="endereco" name="endereco" rows="2" class="form-control"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="observacoes">Observações:</label>
+                <textarea id="observacoes" name="observacoes" rows="3" class="form-control"></textarea>
+            </div>
+
+            <!-- DATETIME -> type="datetime-local" -->
+            <div class="form-group">
+                <label for="data_evento">Data e Hora do Evento:</label>
+                <input type="datetime-local" id="data_evento" name="data_evento" required class="form-control">
+            </div>
+
+            <!-- DATE -> type="date" -->
+            <div class="form-group">
+                <label for="data_admissao">Data de Admissão:</label>
+                <input type="date" id="data_admissao" name="data_admissao" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="data_inicio">Data de Início:</label>
+                <input type="date" id="data_inicio" name="data_inicio" class="form-control">
+            </div>
+
+            <!-- INT -> type="number" -->
+            <div class="form-group">
+                <label for="carga_horaria">Carga Horária:</label>
+                <input type="number" id="carga_horaria" name="carga_horaria" min="1" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="capacidade">Capacidade:</label>
+                <input type="number" id="capacidade" name="capacidade" min="0" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="visualizacoes">Visualizações:</label>
+                <input type="number" id="visualizacoes" name="visualizacoes" min="0" value="0" class="form-control">
+            </div>
+
+            <!-- DECIMAL -> type="number" step="0.01" (aceita centavos) -->
+            <div class="form-group">
+                <label for="salario">Salário:</label>
+                <input type="number" id="salario" name="salario" step="0.01" min="0" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="valor">Valor:</label>
+                <input type="number" id="valor" name="valor" step="0.01" min="0" class="form-control">
+            </div>
+
+            <!-- BOOLEAN -> checkbox (checked = já vem marcado, igual DEFAULT TRUE) -->
+            <div class="form-group">
+                <label><input type="checkbox" name="ativo" value="1" checked> Ativo</label>
+            </div>
+
+            <div class="form-group">
+                <label><input type="checkbox" name="publicada" value="1"> Publicada</label>
+            </div>
+
+            <div class="mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-success">Salvar</button>
+                <a href="/lp3_projeto/modelos" class="btn btn-secondary">Voltar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<?php include __DIR__ . '/../layout/footer.php'; ?>
+</script></div>
+
+<!-- ================================================================ -->
+<h2 id="veditar">6. View editar: <code class="i">views/modelos/editar.php</code></h2>
+<p>Igual ao criar, mas cada campo vem <b>preenchido</b> com <code class="i">value="&lt;?= ... ?&gt;"</code>, o textarea leva o valor <b>entre as tags</b>, e o action leva o <code class="i">?id=</code>.</p>
+<div class="blk" data-name="views/modelos/editar.php"><script type="text/plain">
+<?php include __DIR__ . '/../layout/header.php'; ?>
+
+<div class="page-layout">
+    <?php include __DIR__ . '/../layout/nav.php'; ?>
+
+    <div class="content-panel">
+        <div class="header-action">
+            <h3>Editar Modelo</h3>
+        </div>
+
+        <form action="/lp3_projeto/modelos/editar?id=<?= $modelo['id'] ?>" method="POST" class="card-form">
+
+            <div class="form-group">
+                <label for="titulo">Título:</label>
+                <input type="text" id="titulo" name="titulo" maxlength="150" value="<?= htmlspecialchars($modelo['titulo'] ?? '') ?>" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="nome">Nome:</label>
+                <input type="text" id="nome" name="nome" maxlength="100" value="<?= htmlspecialchars($modelo['nome'] ?? '') ?>" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="razao_social">Razão Social:</label>
+                <input type="text" id="razao_social" name="razao_social" maxlength="120" value="<?= htmlspecialchars($modelo['razao_social'] ?? '') ?>" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="local_evento">Local:</label>
+                <input type="text" id="local_evento" name="local_evento" maxlength="100" value="<?= htmlspecialchars($modelo['local_evento'] ?? '') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="autor">Autor:</label>
+                <input type="text" id="autor" name="autor" maxlength="80" value="<?= htmlspecialchars($modelo['autor'] ?? '') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="cargo">Cargo:</label>
+                <input type="text" id="cargo" name="cargo" maxlength="60" value="<?= htmlspecialchars($modelo['cargo'] ?? '') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="nivel">Nível:</label>
+                <input type="text" id="nivel" name="nivel" maxlength="20" value="<?= htmlspecialchars($modelo['nivel'] ?? '') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="telefone">Telefone:</label>
+                <input type="tel" id="telefone" name="telefone" maxlength="20" value="<?= htmlspecialchars($modelo['telefone'] ?? '') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-mail:</label>
+                <input type="email" id="email" name="email" maxlength="100" value="<?= htmlspecialchars($modelo['email'] ?? '') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="cnpj">CNPJ (só números):</label>
+                <input type="text" id="cnpj" name="cnpj" maxlength="14" value="<?= htmlspecialchars($modelo['cnpj'] ?? '') ?>" class="form-control">
+            </div>
+
+            <!-- textarea: o valor vai ENTRE as tags, não em value="" -->
+            <div class="form-group">
+                <label for="conteudo">Conteúdo:</label>
+                <textarea id="conteudo" name="conteudo" rows="4" required class="form-control"><?= htmlspecialchars($modelo['conteudo'] ?? '') ?></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="descricao">Descrição:</label>
+                <textarea id="descricao" name="descricao" rows="3" class="form-control"><?= htmlspecialchars($modelo['descricao'] ?? '') ?></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="endereco">Endereço:</label>
+                <textarea id="endereco" name="endereco" rows="2" class="form-control"><?= htmlspecialchars($modelo['endereco'] ?? '') ?></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="observacoes">Observações:</label>
+                <textarea id="observacoes" name="observacoes" rows="3" class="form-control"><?= htmlspecialchars($modelo['observacoes'] ?? '') ?></textarea>
+            </div>
+
+            <!-- DATETIME: o input precisa do formato 2026-11-27T14:30 (com T) -->
+            <div class="form-group">
+                <label for="data_evento">Data e Hora do Evento:</label>
+                <input type="datetime-local" id="data_evento" name="data_evento" value="<?= date('Y-m-d\TH:i', strtotime($modelo['data_evento'])) ?>" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="data_admissao">Data de Admissão:</label>
+                <input type="date" id="data_admissao" name="data_admissao" value="<?= htmlspecialchars($modelo['data_admissao'] ?? '') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="data_inicio">Data de Início:</label>
+                <input type="date" id="data_inicio" name="data_inicio" value="<?= htmlspecialchars($modelo['data_inicio'] ?? '') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="carga_horaria">Carga Horária:</label>
+                <input type="number" id="carga_horaria" name="carga_horaria" min="1" value="<?= htmlspecialchars($modelo['carga_horaria'] ?? '') ?>" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="capacidade">Capacidade:</label>
+                <input type="number" id="capacidade" name="capacidade" min="0" value="<?= htmlspecialchars($modelo['capacidade'] ?? '') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="visualizacoes">Visualizações:</label>
+                <input type="number" id="visualizacoes" name="visualizacoes" min="0" value="<?= htmlspecialchars($modelo['visualizacoes'] ?? '0') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="salario">Salário:</label>
+                <input type="number" id="salario" name="salario" step="0.01" min="0" value="<?= htmlspecialchars($modelo['salario'] ?? '') ?>" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="valor">Valor:</label>
+                <input type="number" id="valor" name="valor" step="0.01" min="0" value="<?= htmlspecialchars($modelo['valor'] ?? '') ?>" class="form-control">
+            </div>
+
+            <!-- checkbox: marca se no banco estiver 1 -->
+            <div class="form-group">
+                <label><input type="checkbox" name="ativo" value="1" <?= $modelo['ativo'] ? 'checked' : '' ?>> Ativo</label>
+            </div>
+
+            <div class="form-group">
+                <label><input type="checkbox" name="publicada" value="1" <?= $modelo['publicada'] ? 'checked' : '' ?>> Publicada</label>
+            </div>
+
+            <div class="mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-warning">Atualizar</button>
+                <a href="/lp3_projeto/modelos" class="btn btn-secondary">Voltar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<?php include __DIR__ . '/../layout/footer.php'; ?>
+</script></div>
+
+<!-- ================================================================ -->
+<h2 id="rotas">7. Rotas: <code class="i">index.php</code></h2>
+<p>Cole dentro do array <code class="i">$rotas = [ ... ];</code>, antes do <code class="i">];</code>. Sem isso, dá a página 404.</p>
+<div class="blk" data-name="index.php (dentro de $rotas)"><script type="text/plain">
+    '/modelos'           => ['controller' => 'ModeloController', 'metodo' => 'index'],
+    '/modelos/adicionar' => ['controller' => 'ModeloController', 'metodo' => 'adicionar'],
+    '/modelos/editar'    => ['controller' => 'ModeloController', 'metodo' => 'editar'],
+    '/modelos/excluir'   => ['controller' => 'ModeloController', 'metodo' => 'excluir'],
+</script></div>
+
+<!-- ================================================================ -->
+<h2 id="nav">8. Menu: <code class="i">views/layout/nav.php</code></h2>
+<p>Cole dentro do <code class="i">&lt;ul&gt;</code>, junto dos outros links.</p>
+<div class="blk" data-name="views/layout/nav.php (dentro do <ul>)"><script type="text/plain">
+            <li><a href="/lp3_projeto/modelos">Modelos</a></li>
+</script></div>
+
+<!-- ================================================================ -->
+<h2 id="fk">Extra: chave estrangeira com select (igual carros → marcas)</h2>
+<p>Quando a tabela "aponta" para outra (ex: cada curso tem uma categoria). Exemplo: <code class="i">modelos.categoria_id → categorias.id</code>. Troque <code class="i">categoria</code> pela tabela "pai".</p>
+
+<h3>SQL: coluna + ligação</h3>
+<div class="blk" data-name="SQL"><script type="text/plain">
+-- dentro do CREATE TABLE (antes do ")" final; a coluna anterior precisa de vírgula):
+    categoria_id INT,                                            -- guarda o id da outra tabela
+    FOREIGN KEY (categoria_id) REFERENCES categorias(id)         -- liga com categorias.id
+
+-- ou, se a tabela já existe:
+ALTER TABLE modelos ADD categoria_id INT;
+ALTER TABLE modelos ADD FOREIGN KEY (categoria_id) REFERENCES categorias(id);
+</script></div>
+
+<h3>Model: listar com o nome da outra tabela (LEFT JOIN)</h3>
+<div class="blk" data-name="models/Modelo.php → listar()"><script type="text/plain">
+    public function listar()
+    {
+        // LEFT JOIN traz o nome da categoria junto; "as categoria" vira $item['categoria'] na view
+        $stnt = $this->db->query("SELECT modelos.*, categorias.nome AS categoria
+                                  FROM modelos
+                                  LEFT JOIN categorias ON modelos.categoria_id = categorias.id
+                                  ORDER BY modelos.id ASC");
+
+        return $stnt->fetchAll();
+    }
+
+    // e no salvar/atualizar: adicione   ?int $categoria_id   como mais um parâmetro,
+    // categoria_id no INSERT/UPDATE e  "categoria_id" => $categoria_id  no $values
+</script></div>
+
+<h3>Controller: carregar a lista para o select</h3>
+<div class="blk" data-name="controllers/ModeloController.php"><script type="text/plain">
+    private $model;
+    private $categoriaModel;                       // << model da outra tabela
+
+    public function __construct()
+    {
+        $this->model = new Modelo();
+        $this->categoriaModel = new Categoria();   // << precisa existir models/Categoria.php
+    }
+
+    // ler o campo (no adicionar e no editar):
+    $categoria_id = filter_input(INPUT_POST, 'categoria_id', FILTER_VALIDATE_INT) ?: null;
+
+    // ANTES do require da view criar.php E da view editar.php:
+    $categorias = $this->categoriaModel->listar();
+</script></div>
+
+<h3>View criar: select</h3>
+<div class="blk" data-name="views/modelos/criar.php"><script type="text/plain">
+            <div class="form-group">
+                <label for="categoria_id">Categoria:</label>
+                <select id="categoria_id" name="categoria_id" class="form-control">
+                    <option value="">Selecione</option>
+                    <?php foreach ($categorias as $cat): ?>
+                        <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['nome']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+</script></div>
+
+<h3>View editar: select já marcado</h3>
+<div class="blk" data-name="views/modelos/editar.php"><script type="text/plain">
+            <div class="form-group">
+                <label for="categoria_id">Categoria:</label>
+                <select id="categoria_id" name="categoria_id" class="form-control">
+                    <option value="">Selecione</option>
+                    <?php foreach ($categorias as $cat): ?>
+                        <option value="<?= $cat['id'] ?>" <?= ($modelo['categoria_id'] == $cat['id']) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($cat['nome']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+</script></div>
+
+<h3>View index: mostrar o nome</h3>
+<div class="blk" data-name="views/modelos/index.php"><script type="text/plain">
+                    <th>Categoria</th>                                            <!-- no <thead> -->
+
+                            <td><?= htmlspecialchars($item['categoria'] ?? '') ?></td>   <!-- no <tbody> -->
+</script></div>
+
+<!-- ================================================================ -->
+<h2 id="tipos">Tabela de tipos: o que usar em cada lugar</h2>
+<table>
+<tr><th>SQL</th><th>Controller (filter_input)</th><th>Model (tipo PHP)</th><th>View (input)</th></tr>
+<tr><td>VARCHAR / CHAR</td><td>FILTER_SANITIZE_SPECIAL_CHARS</td><td>string</td><td>type="text" maxlength="N"</td></tr>
+<tr><td>TEXT</td><td>FILTER_SANITIZE_SPECIAL_CHARS</td><td>string</td><td>&lt;textarea&gt;</td></tr>
+<tr><td>e-mail</td><td>FILTER_VALIDATE_EMAIL</td><td>string</td><td>type="email"</td></tr>
+<tr><td>telefone</td><td>FILTER_SANITIZE_SPECIAL_CHARS</td><td>string</td><td>type="tel"</td></tr>
+<tr><td>INT</td><td>FILTER_VALIDATE_INT</td><td>int</td><td>type="number"</td></tr>
+<tr><td>DECIMAL</td><td>FILTER_VALIDATE_FLOAT</td><td>float</td><td>type="number" step="0.01"</td></tr>
+<tr><td>DATE</td><td>FILTER_SANITIZE_SPECIAL_CHARS</td><td>string</td><td>type="date"</td></tr>
+<tr><td>DATETIME</td><td>FILTER_SANITIZE_SPECIAL_CHARS</td><td>string</td><td>type="datetime-local"</td></tr>
+<tr><td>BOOLEAN</td><td><code class="i">isset($_POST['x']) ? 1 : 0</code></td><td>int</td><td>type="checkbox" value="1"</td></tr>
+<tr><td>chave estrangeira</td><td>FILTER_VALIDATE_INT</td><td>?int</td><td>&lt;select&gt;</td></tr>
+</table>
+<p><b>Obrigatório</b> (NOT NULL): sem <code class="i">?</code> no Model, com <code class="i">required</code> no input e dentro do <code class="i">if</code>. <b>Opcional</b>: <code class="i">?tipo</code> no Model, <code class="i">?: null</code> no Controller, sem required.</p>
+
+<h3>Formatar na tela (opcional, só na view index)</h3>
+<div class="blk" data-name="views/.../index.php"><script type="text/plain">
+<!-- dinheiro: R$ 1.234,50 -->
+<td>R$ <?= number_format($item['valor'] ?? 0, 2, ',', '.') ?></td>
+
+<!-- data: 27/11/2026 -->
+<td><?= $item['data_inicio'] ? date('d/m/Y', strtotime($item['data_inicio'])) : '' ?></td>
+
+<!-- data e hora: 27/11/2026 14:30 -->
+<td><?= date('d/m/Y H:i', strtotime($item['data_evento'])) ?></td>
+</script></div>
+
+<!-- ================================================================ -->
+<h2 id="erros">Erros comuns e o que fazer</h2>
+<table>
+<tr><th>Erro</th><th>Causa</th><th>Solução</th></tr>
+<tr><td>#1050 Table already exists</td><td>tabela já criada</td><td>use <code class="i">CREATE TABLE IF NOT EXISTS</code></td></tr>
+<tr><td>#1062 Duplicate entry</td><td>valor repetido num campo UNIQUE (ex: CNPJ)</td><td>usar outro valor; o try/catch evita a tela de erro</td></tr>
+<tr><td>Página 404</td><td>rota não cadastrada</td><td>colar as 4 rotas no <code class="i">index.php</code></td></tr>
+<tr><td>Class "Modelo" not found</td><td>nome do arquivo ≠ nome da classe</td><td><code class="i">models/Curso.php</code> com <code class="i">class Curso</code> (maiúscula igual)</td></tr>
+<tr><td>Salvar não faz nada / volta pro form</td><td>o <code class="i">if</code> deu falso</td><td>confira os <code class="i">name=""</code> dos inputs e deixe no if só os obrigatórios</td></tr>
+<tr><td>SQLSTATE[HY093] Invalid parameter number</td><td>quantidade de <code class="i">:campo</code> ≠ itens do <code class="i">$values</code></td><td>conferir o SQL e o array (o <code class="i">id</code> no atualizar!)</td></tr>
+<tr><td>Syntax error near 'WHERE'</td><td>vírgula sobrando antes do WHERE</td><td>tirar a vírgula da última linha do SET</td></tr>
+<tr><td>TypeError: Argument #N must be of type int, null given</td><td>ordem errada dos parâmetros ou campo vazio</td><td>mesma ordem no Controller e no Model; opcional usa <code class="i">?int</code></td></tr>
+<tr><td>Editar não altera nada</td><td>faltou passar o <code class="i">$id</code></td><td>Controller passa <code class="i">$id</code> e Model tem <code class="i">WHERE id = :id</code></td></tr>
+<tr><td>Cannot delete or update a parent row</td><td>outra tabela usa esse registro (FK)</td><td>excluir os filhos antes; o try/catch evita a tela de erro</td></tr>
+</table>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.blk').forEach(function (blk) {
+  var src = blk.querySelector('script[type="text/plain"]');
+  var code = src.textContent.replace(/^\n/, '').replace(/\s+$/, '') + '\n';
+  var bar = document.createElement('div');
+  bar.className = 'bar';
+  var name = document.createElement('span');
+  name.textContent = blk.dataset.name || '';
+  var btn = document.createElement('button');
+  btn.textContent = 'Copiar';
+  btn.onclick = function () {
+    var done = function () { btn.textContent = 'Copiado ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = 'Copiar'; btn.classList.remove('ok'); }, 1500); };
+    var fallback = function () { var t = document.createElement('textarea'); t.value = code; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); done(); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(code).then(done, fallback); } else { fallback(); }
+  };
+  bar.appendChild(name); bar.appendChild(btn);
+  var pre = document.createElement('pre');
+  pre.textContent = code;
+  blk.appendChild(bar); blk.appendChild(pre);
+});
+</script>
+</body>
+</html>
